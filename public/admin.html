@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Registered Users</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      padding: 30px 20px;
+    }
+
+    h1 {
+      color: #0f3460;
+      margin-bottom: 6px;
+    }
+
+    p.sub {
+      color: #666;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    .refresh-btn {
+      padding: 9px 20px;
+      background: #0f3460;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .refresh-btn:hover { background: #16213e; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    thead {
+      background: #0f3460;
+      color: #fff;
+    }
+
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    tbody tr:nth-child(even) { background: #f8f9fb; }
+    tbody tr:hover { background: #eef1f7; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge.pending { background: #fef3cd; color: #856404; }
+    .badge.active  { background: #d4edda; color: #155724; }
+
+    #count {
+      margin-bottom: 12px;
+      color: #555;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Admin Panel</h1>
+  <p class="sub">All registered users from the database</p>
+
+  <button class="refresh-btn" onclick="loadUsers()">↻ Refresh</button>
+  <div id="count"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Full Name</th>
+        <th>Phone</th>
+        <th>Account Number</th>
+        <th>Password</th>
+        <th>Status</th>
+        <th>Registered At</th>
+      </tr>
+    </thead>
+    <tbody id="userTable">
+      <tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">Loading...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    async function loadUsers() {
+      const tbody = document.getElementById('userTable');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">Loading...</td></tr>';
+
+      try {
+        const res = await fetch('/admin/users');
+        const users = await res.json();
+
+        document.getElementById('count').textContent = `Total users: ${users.length}`;
+
+        if (users.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">No users registered yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = users.map((u, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escHtml(u.full_name)}</td>
+            <td>${escHtml(u.phone)}</td>
+            <td>${escHtml(u.account_number)}</td>
+            <td>${escHtml(u.password)}</td>
+            <td><span class="badge ${u.status}">${u.status}</span></td>
+            <td>${new Date(u.created_at).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:red;">Failed to load users.</td></tr>';
+      }
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

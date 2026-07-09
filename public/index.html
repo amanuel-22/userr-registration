@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Registration</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #000F08;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #0a1a12;
+      border: 1.5px solid #B8860B;
+      border-radius: 16px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 60px rgba(184, 134, 11, 0.2);
+    }
+
+    .card h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      color: #B8860B;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    .card p.subtitle {
+      text-align: center;
+      color: #7a9e8a;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #B8860B;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #2a4a35;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      background: #000F08;
+      color: #e8d5a3;
+    }
+
+    input::placeholder {
+      color: #3a5a45;
+    }
+
+    input:focus {
+      border-color: #B8860B;
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #B8860B;
+      color: #000F08;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+      background: #d4a017;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      background: #3a3a3a;
+      color: #666;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .message.success {
+      background: #0a2a1a;
+      border: 1.5px solid #B8860B;
+      color: #e8d5a3;
+    }
+
+    .message.error {
+      background: #2a0a0a;
+      border: 1.5px solid #cc3333;
+      color: #ffaaaa;
+    }
+
+    .message .icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .message strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      color: #B8860B;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Create Account</h1>
+    <p class="subtitle">Fill in your details to register</p>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="full_name">Full Name</label>
+        <input
+          type="text"
+          id="full_name"
+          name="full_name"
+          placeholder="John Doe"
+          required
+          autocomplete="name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          placeholder="+1 555 000 0000"
+          required
+          autocomplete="tel"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="account_number">Account Number</label>
+        <input
+          type="text"
+          id="account_number"
+          name="account_number"
+          placeholder="e.g. ACC-00123"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Min. 6 characters"
+          required
+          autocomplete="new-password"
+        />
+      </div>
+
+      <button class="btn" type="submit" id="submitBtn">Register</button>
+    </form>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const msgBox = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msgBox.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      const data = {
+        full_name: document.getElementById('full_name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        account_number: document.getElementById('account_number').value.trim(),
+        password: document.getElementById('password').value,
+      };
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+
+        const result = await res.json();
+
+        if (res.ok && result.success) {
+          msgBox.className = 'message success';
+          msgBox.innerHTML = `
+            <span class="icon">⏳</span>
+            <strong>Registration Received!</strong>
+            Please wait up to <strong>1 hour</strong> for your account to be activated.
+            We'll process your request as soon as possible.
+          `;
+          msgBox.style.display = 'block';
+          form.reset();
+        } else {
+          msgBox.className = 'message error';
+          msgBox.innerHTML = `<strong>Error</strong>${result.error || 'Something went wrong.'}`;
+          msgBox.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Register';
+        }
+      } catch (err) {
+        msgBox.className = 'message error';
+        msgBox.innerHTML = `<strong>Network Error</strong>Could not reach the server.`;
+        msgBox.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Register';
+      }
+    });
+  </script>
+</body>
+</html>
