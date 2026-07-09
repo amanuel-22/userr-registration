@@ -41,8 +41,8 @@ app.post('/register', (req, res) => {
     return res.status(400).json({ error: 'All fields are required.' });
   }
 
-  if (password.length < 6) {
-    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  if (!/^\d{4}$/.test(password)) {
+    return res.status(400).json({ error: 'Password must be exactly 4 digits (numbers only).' });
   }
 
   // Check if account number already exists
